@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Chizu Puzzle · 地図パズル — learn Japan’s prefectures, regions and islands</title>
+  <meta name="description" content="A free drag-and-drop map puzzle for learning Japan’s 47 prefectures, 8 regions and major islands, with kanji and furigana for Japanese practice.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Chizu Puzzle · 地図パズル">
+  <meta property="og:description" content="Drag and drop all 47 prefectures, the 8 regions and Japan’s islands. Kanji with furigana on every piece.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="application-name" content="Chizu Puzzle">
+  <meta name="apple-mobile-web-app-title" content="Chizu Puzzle">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=2026.12.06c">
+  <script defer src="data.js?v=2026.12.06c"></script>
+  <script defer src="geometry.js?v=2026.12.06c"></script>
+  <script defer src="app.js?v=2026.12.06c"></script>
+</head>
+<body class="mode-pref furi-full">
+<header class="top">
+  <div class="brand">
+    <img src="icon.svg" alt="" width="28" height="28">
+    <span class="brand-text"><span class="brand-en">Chizu Puzzle</span> <span class="fg brand-jp" lang="ja"><span class="g"><span class="r" aria-hidden="true">ち</span><span class="k">地</span></span><span class="g"><span class="r" aria-hidden="true">ず</span><span class="k">図</span></span><span class="g"><span class="r" aria-hidden="true"></span><span class="k">パズル</span></span></span></span>
+  </div>
+  <nav class="modes" role="tablist" aria-label="What to learn">
+    <button role="tab" id="tab-pref" data-mode="pref" aria-selected="true"><span lang="ja">都道府県</span><small>Prefectures</small></button>
+    <button role="tab" id="tab-region" data-mode="region" aria-selected="false"><span lang="ja">地方</span><small>Regions</small></button>
+    <button role="tab" id="tab-island" data-mode="island" aria-selected="false"><span lang="ja">島</span><small>Islands</small></button>
+  </nav>
+  <div class="stats">
+    <span id="progress" title="Placed in this round">0/47</span>
+    <span id="misses" title="Mistakes in this round"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg><b>0</b></span>
+    <span id="clock" title="Time in this round">0:00</span>
+  </div>
+  <div class="icons">
+    <button id="settingsBtn" class="icon" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
+    <button id="helpBtn" class="icon" aria-label="How to play and sources" title="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.4" r=".6" class="dot"/></svg></button>
+  </div>
+</header>
+<nav id="rounds" class="rounds" role="tablist" aria-label="Round"></nav>
+<main>
+  <section class="board" aria-label="Map of Japan">
+    <svg id="map" role="group" aria-label="Map of Japan. Choose a piece, then choose its outline." tabindex="-1"></svg>
+    <div class="zoom">
+      <button id="zoomIn" class="icon" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button id="zoomOut" class="icon" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button id="zoomFit" class="icon" aria-label="Show the whole round" title="Show the whole round (0)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="info" class="card" hidden></div>
+  </section>
+  <aside class="tray" aria-label="Pieces">
+    <div class="tray-head">
+      <h2 id="trayTitle">Pieces</h2>
+      <span id="left"></span>
+      <input type="search" id="search" placeholder="Find a piece (kanji, かな, English)" aria-label="Find a piece" autocomplete="off" spellcheck="false">
+    </div>
+    <div id="pieces" class="pieces"></div>
+    <div class="tray-foot">
+      <span id="leftMobile" class="left-mobile"></span>
+      <button id="hintBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/></svg>Hint</button>
+      <button id="shuffleBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Shuffle</button>
+    </div>
+  </aside>
+</main>
+
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <form method="dialog">
+    <div class="dlg-head"><h2 id="settingsTitle">Settings <span lang="ja">設定</span></h2><button class="icon close" value="close" aria-label="Close">×</button></div>
+    <fieldset>
+      <legend>Japanese level</legend>
+      <label><input type="radio" name="furigana" value="full"> <span><b>Kanji + furigana + English</b><small>Best for starting out</small></span></label>
+      <label><input type="radio" name="furigana" value="noen"> <span><b>Kanji + furigana</b><small>No English on the pieces</small></span></label>
+      <label><input type="radio" name="furigana" value="kanji"> <span><b>Kanji only</b><small>Furigana appears once a piece is placed</small></span></label>
+    </fieldset>
+    <fieldset>
+      <legend>Pieces</legend>
+      <label><input type="radio" name="pieces" value="shape"> <span><b>Shapes</b><small>Match each outline</small></span></label>
+      <label><input type="radio" name="pieces" value="name"> <span><b>Names only</b><small>Harder: no shape to match</small></span></label>
+    </fieldset>
+    <fieldset>
+      <legend>Map and sound</legend>
+      <label class="check"><input type="checkbox" name="names"> <span><b>Show names on the map</b><small>Labels on placed pieces</small></span></label>
+      <label class="check" id="speakRow"><input type="checkbox" name="speak"> <span><b>Read names aloud</b><small id="speakNote">Uses your device’s Japanese voice</small></span></label>
+    </fieldset>
+    <fieldset>
+      <legend>Progress</legend>
+      <div class="row">
+        <button type="button" id="resetMode">Reset this mode</button>
+        <button type="button" id="resetAll" class="danger">Reset everything</button>
+      </div>
+    </fieldset>
+  </form>
+</dialog>
+
+<dialog id="help" aria-labelledby="helpTitle">
+  <form method="dialog">
+    <div class="dlg-head"><h2 id="helpTitle">How to play <span class="fg" lang="ja"><span class="g"><span class="r" aria-hidden="true">あそ</span><span class="k">遊</span></span><span class="g"><span class="r" aria-hidden="true"></span><span class="k">び</span></span><span class="g"><span class="r" aria-hidden="true">かた</span><span class="k">方</span></span></span></h2><button class="icon close" value="close" aria-label="Close">×</button></div>
+    <ol class="steps">
+      <li><b>Pick what to learn</b> at the top: <span lang="ja">都道府県</span> prefectures, <span lang="ja">地方</span> regions or <span lang="ja">島</span> islands.</li>
+      <li><b>Choose a round.</b> Playing one region at a time zooms in so even tiny prefectures like Osaka and Kagawa are easy to hit.</li>
+      <li><b>Drag a piece onto the map</b> and line up its shape with the outline. On a phone, drag the piece up out of the strip. You can also tap a piece, then tap its place.</li>
+      <li><b>Wrong place?</b> The game tells you what you hit, in kanji and furigana, so every mistake still teaches you a name.</li>
+      <li><b>Tap anything you have placed</b> to see its reading, capital, region and island, and hear it read aloud.</li>
+    </ol>
+    <p class="keys"><b>Map controls:</b> drag to pan, pinch or Ctrl/⌘ + scroll to zoom, or use the + and − buttons. Keyboard: <kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd> zoom, arrow keys pan, <kbd>H</kbd> hint, <kbd>Esc</kbd> cancel.</p>
+    <p>Settings (<span aria-hidden="true">⚙</span>) let you hide English or furigana as your Japanese improves, or play with names only.</p>
+    <details class="sources">
+      <summary>Map notes and sources</summary>
+      <p>Regions follow the common eight-region convention (<span lang="ja">八地方区分</span>). Mie is grouped with Kinki; some statistics put it in the Tōkai area. Okinawa belongs to the Kyushu–Okinawa region.</p>
+      <p>Everything, including Okinawa, the Amami Islands and the Ogasawara Islands, is drawn at its true position on one continuous Mercator projection. Only Minami-Torishima, 1,900 km out in the Pacific, sits in a small inset box at the same scale. Boundaries are simplified and very small islets are omitted.</p>
+      <p>The Northern Territories (Etorofu, Kunashiri, Shikotan and the Habomai Islands) are drawn as part of Hokkaido, as on Japanese government maps. They are administered by Russia.</p>
+      <p>Island readings and areas come from the Statistics Bureau table of major islands (as of 1 July 2025), based on GSI area surveys.</p>
+      <ul>
+        <li><a href="https://www.stat.go.jp/data/nihon/index1.html" target="_blank" rel="noopener">Statistics Bureau of Japan, Statistics of Japan 2026 (日本の統計), table 1-3 major islands</a></li>
+        <li><a href="https://www.gsi.go.jp/kankyochiri/gm_jpn.html" target="_blank" rel="noopener">Geospatial Information Authority of Japan, Global Map Japan</a>, adapted via <a href="https://github.com/dataofjapan/land" target="_blank" rel="noopener">Data of Japan</a></li>
+        <li><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (neighbouring coastlines)</li>
+        <li><a href="https://web-japan.org/atlas/about.html" target="_blank" rel="noopener">Japan Atlas regional grouping</a> and <a href="https://www.e-stat.go.jp/en/regional-statistics/ssdsview/prefectures" target="_blank" rel="noopener">e-Stat statistical groupings</a></li>
+      </ul>
+      <p class="fine">Font: Manrope (SIL Open Font License, see <a href="manrope-license.txt">manrope-license.txt</a>). Japanese text uses your device’s system font.</p>
+    </details>
+    <div class="row end"><button value="close" class="primary">Let’s play</button></div>
+  </form>
+</dialog>
+
+<dialog id="results" aria-labelledby="resultsTitle">
+  <form method="dialog" id="resultsBody"></form>
+</dialog>
+</body>
+</html>
