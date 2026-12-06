@@ -1,119 +1,66 @@
 # Chizu Puzzle · 地図パズル
 
-**Learn Japan by dragging it together, and read its names in Japanese while you do.**
+A drag-and-drop map puzzle for learning Japan's prefectures, regions and islands, with every name written in kanji and furigana.
 
-Chizu Puzzle (*chizu* = map, 地図 ちず) is a free drag-and-drop map puzzle for learning Japan's
-47 prefectures, its 8 regions and its islands. Every piece is written in kanji with furigana over
-each character, so the geography doubles as Japanese reading practice.
+![Chizu Puzzle](og-image.png)
 
-![Chizu Puzzle: half-finished map of Japan with kanji and furigana labels](og-image.png)
+## Features
 
-## Three games
+- **Three modes:** 47 prefectures (都道府県), 8 regions (地方) and 33 islands (島)
+- **Region rounds** that zoom in, so small prefectures are easy to place
+- **Furigana over each kanji**, with three reading levels: kanji + furigana + English, kanji + furigana, or kanji only
+- **Accurate geography:** pieces are at true map scale, and Okinawa, Amami and Ogasawara are shown at their real positions
+- **Feedback on mistakes**, a facts card for each placed piece, and Japanese text-to-speech
+- **Round results** with time, accuracy and best times, plus a practice round for missed pieces
+- **Works on desktop, tablet and phone:** mouse, touch, tap-to-place and keyboard
+- **Saves progress** in the browser. No accounts, tracking or network requests
 
-| Mode | What you place |
+## Controls
+
+| Input | Action |
 |---|---|
-| **都道府県** Prefectures | All 47: across the whole country, or one region at a time (関東, 近畿 …). Region rounds zoom in, so even Osaka and Kagawa are easy to hit, on a phone too. |
-| **地方** Regions | The eight regions, from 北海道 to 九州・沖縄. |
-| **島** Islands | The five main islands, then 28 more, from 択捉島 to 西表島. |
+| Drag a piece | Place it on the map |
+| Tap a piece, then tap the map | Place without dragging |
+| Scroll / pinch | Zoom |
+| Drag the map | Pan |
+| <kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd> | Zoom in, zoom out, reset |
+| Arrow keys | Pan |
+| <kbd>H</kbd> | Hint |
+| <kbd>Esc</kbd> | Cancel |
 
-## Built for learning
+## Running locally
 
-- **Mistakes teach you.** Drop a piece in the wrong place and the game tells you what you hit, e.g. *ちがいます — that's 神奈川県 (かながわけん)*.
-- **Furigana over each kanji**: 北(ほっ)海(かい)道(どう), on pieces, map labels, capitals, seas and region names.
-- **Three Japanese levels**: kanji + furigana + English, kanji + furigana, or kanji only. A harder **names-only** mode drops the shapes.
-- **Facts card** for every placed piece: region, main island, prefectural capital (県庁所在地) and official island areas.
-- **Read aloud** in a Japanese voice, when the device has one.
-- **Results after each round**: time, mistakes, hints and accuracy, plus a *practise the ones you missed* round. Best times are saved.
-- **Real geography**: drag at true map scale and line the shape up with its outline. Okinawa, Amami and Ogasawara are at their true positions, not tucked into boxes; only far-off Minami-Torishima gets an inset.
-
-## Plays everywhere
-
-- **Mouse or trackpad**: drag pieces; scroll or pinch to zoom; drag the map to pan.
-- **Phone and tablet**: pull a piece up out of the strip. The drop point floats above your finger so you can see where it lands. Pinch to zoom.
-- **Tap to place**: tap a piece, then tap its spot.
-- **Keyboard**: Tab to a piece and press Enter, then Tab to an outline and press Enter. <kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd> zoom, arrow keys pan, <kbd>H</kbd> hint, <kbd>Esc</kbd> cancel.
-- Progress is saved in your browser. No account, no tracking, no network requests.
-
-## Run it locally
-
-No build step and no dependencies. Start the dev server. It turns off browser caching, so a reload always shows your latest edits, and it prints an address your phone can use on the same Wi‑Fi:
+It's a static site with no dependencies and no build step.
 
 ```sh
 python3 tools/serve.py
-# then open http://localhost:5173
 ```
 
-Opening `index.html` directly also works.
+Then open http://localhost:5173. You can also open `index.html` directly.
 
-**After changing `app.js`, `style.css`, `data.js` or `geometry.js`**, bump the `?v=` version on their four tags in `index.html` (for example `?v=2026.12.07`). That way returning players' browsers fetch the new files instead of reusing old cached copies.
+## Project structure
 
-## Deploy
-
-### Vercel
-1. Push this folder to a GitHub repository (see below).
-2. On [vercel.com](https://vercel.com) choose **Add New → Project** and import the repository.
-3. Set **Framework Preset** to **Other** and leave the build command and output directory empty. Click **Deploy**.
-
-`vercel.json` adds security headers (a strict Content-Security-Policy) and caching. `.vercelignore` keeps `tools/`, `README.md` and `LICENSE` off the live site.
-
-**After the first deploy**, change the `og:image` line in `index.html` to an absolute URL, such as
-`https://your-project.vercel.app/og-image.png`. Some sites (Facebook, LinkedIn, X) only show link previews for absolute image URLs.
-
-### GitHub Pages
-**Settings → Pages → Deploy from a branch**, then pick `main` and `/ (root)`.
-
-### First push to GitHub
-
-```sh
-cd japan-map
-git init -b main
-git add .
-git commit -m "Chizu Puzzle: Japan map puzzle with furigana"
-git remote add origin https://github.com/<your-username>/chizu-puzzle.git
-git push -u origin main
-```
-
-## Project layout
-
-| File | What it is |
+| Path | Description |
 |---|---|
-| `index.html`, `style.css`, `app.js` | The game: plain HTML, CSS and JavaScript, no framework |
-| `data.js` | All learning content: names, furigana, capitals, regions, islands, notes. **Edit this to fix or add content** |
-| `geometry.js` | Generated map outlines. Don't edit by hand |
-| `tools/build-geometry.mjs` | Rebuilds `geometry.js` from `tools/geometry.source.js` (`node tools/build-geometry.mjs`) |
-| `tools/serve.py` | Local dev server with caching turned off |
-| `vercel.json`, `.vercelignore` | Hosting config |
-| `manifest.webmanifest`, `icon*.png`, `icon.svg` | Add-to-home-screen icon and app metadata |
+| `index.html`, `style.css`, `app.js` | Application |
+| `data.js` | Names, readings, capitals, regions, islands and notes |
+| `geometry.js` | Generated map outlines (do not edit by hand) |
+| `tools/build-geometry.mjs` | Regenerates `geometry.js` from `tools/geometry.source.js` |
+| `tools/serve.py` | Local development server with caching disabled |
 
-### Writing furigana in `data.js`
-
-Use `|` to split a word so each kanji group gets its own reading:
+Furigana in `data.js` is split per kanji with `|`:
 
 ```js
-['Hokkaido', '北|海|道', 'ほっ|かい|どう', ...]   // → 北(ほっ)海(かい)道(どう)
+['Hokkaido', '北|海|道', 'ほっ|かい|どう']   // 北(ほっ)海(かい)道(どう)
 ```
 
-Leave out the `|` to put one reading over the whole word, which suits names like 対馬 (つしま) whose reading doesn't split by character.
+## Data sources
 
-### How the map is built
-
-`tools/build-geometry.mjs` takes the original boundary data and:
-1. Simplifies the outlines from 70k to 25k points. Borders shared by two prefectures are simplified once, so neighbours never show gaps.
-2. Moves Minami-Torishima (154°E) into a small inset box at the same scale. Everything else stays at its true position.
-3. Finds a label spot inside each prefecture and draws the borders between regions.
-
-The output is deterministic: running it twice gives an identical file.
-
-## Sources and credits
-
-- **Prefecture boundaries**: Geospatial Information Authority of Japan (国土地理院), Global Map Japan, via [dataofjapan/land](https://github.com/dataofjapan/land).
-- **Island readings and areas**: Statistics Bureau of Japan, *Statistics of Japan 2026* (日本の統計), table 1-3, major islands (as of 1 July 2025).
-- **Neighbouring coastlines**: [Natural Earth](https://www.naturalearthdata.com/).
-- **Regions**: the common eight-region convention (八地方区分). Mie is grouped with Kinki.
-- **Font**: [Manrope](https://github.com/sharanda/manrope) (SIL Open Font License). Japanese text uses the device's system font.
-
-The Northern Territories are drawn as part of Hokkaido, as on Japanese government maps. Their info cards note that they are administered by Russia.
+- **Prefecture boundaries:** Geospatial Information Authority of Japan (国土地理院), Global Map Japan, via [dataofjapan/land](https://github.com/dataofjapan/land)
+- **Island readings and areas:** Statistics Bureau of Japan, *Statistics of Japan 2026*, table 1-3
+- **Neighbouring coastlines:** [Natural Earth](https://www.naturalearthdata.com/)
+- **Font:** [Manrope](https://github.com/sharanda/manrope), SIL Open Font License
 
 ## License
 
-Code: MIT (see `LICENSE`). Map data and the font keep their own terms, listed above.
+The code is released under the [MIT License](LICENSE). Map data and the font are covered by their own licenses, listed above.
